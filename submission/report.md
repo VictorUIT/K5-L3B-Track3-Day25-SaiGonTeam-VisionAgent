@@ -113,13 +113,49 @@ Main và stress không gửi `max_pixels`, nên các prediction đó chạy ở 
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
+Tập main gồm 3 ảnh, chạy bằng `run_lab.py main` ở commit `2057cba`. Lệnh `main` không gửi `max_pixels`, nên server dùng mặc
+định 401408. Box của model đi qua `converter.py` (`norm1000` / `xyxy`) rồi qua `enforce_consistency`; cả 3 dòng có
+`consistency_fix = null`, tức pipeline không phải sửa đầu ra nào.
+
+| image_id | category | handwriting | pred box | gold box | IoU | IoU@0.5 | decision / gold | strict joint | trace_id |
+|---|---|---|---|---|---|---|---|---|---|
+| `dmg_01` | damage | | `[313, 220, 665, 613]` | `[595, 246, 665, 325]` | 0.0400 | ✗ | APPROVE / APPROVE ✓ | ✗ | `ace6678ab15e47ab` |
+| `pod_01` | pod | | `[190, 520, 500, 800]` | `[189, 517, 508, 805]` | 0.9448 | ✓ | APPROVE / APPROVE ✓ | ✓ | `7b7788fa82104a85` |
+| `inv_01` | invoice | có | `[875, 658, 958, 770]` | `[877, 650, 949, 763]` | 0.7658 | ✓ | APPROVE / APPROVE ✓ | ✓ | `4edb980b257045f8` |
+
+**Chỉ số tổng hợp (N = 3):**
+- **mIoU:** 0.5835
+- **IoU@0.5:** 2/3 = 0.67, Wilson 95% CI [0.21, 0.94]
+- **Decision Accuracy:** 3/3 = 1.00, Wilson 95% CI [0.44, 1.00]
+- **Strict Joint Pass** (decision đúng và IoU ≥ 0.5): 2/3 = 0.67, Wilson 95% CI [0.21, 0.94]
+
+**Bảng 2×2 (số ảnh main):**
+
 | | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
 |---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+| Decision đúng | 2 (`pod_01`, `inv_01`) | **1 (`dmg_01`)** |
+| Decision sai | 0 | 0 |
+
+**Phân tích từng ảnh.**
+- `pod_01`: box gần trùng khít gold (IoU 0.94). Hộp pizza trên bậc cửa là vật thể lớn, tách rõ khỏi nền, nên dễ khoanh.
+- `inv_01`: model khoanh đúng ô số tiền viết tay và đọc đúng "166" (IoU 0.77). Phân tích chi tiết ở mục 7.
+- `dmg_01` là ca **"đúng quyết định, sai bằng chứng"**, loại lỗi nguy hiểm nhất vì nhìn qua tưởng là đúng. Claim và
+  `evidence_hint` đều chỉ "the upper right corner of the carton". Rationale của model cũng nói đúng góc trên bên phải bị móp,
+  nhưng box lại trùm gần cả thùng (13.8% diện tích ảnh, trong khi gold chỉ 0.55%). Gold box nằm trọn trong pred box, nên IoU
+  chỉ bằng tỉ lệ diện tích hai box, 0.04. Nói cách khác, model "biết" chỗ hư hại khi diễn đạt bằng lời nhưng khi khoanh lại
+  khoanh cả vật thể. Đây là cùng kiểu lỗi đã thấy ở ảnh sweep (mục 3): với vùng hư hại nhỏ trên một vật thể lớn, model có xu
+  hướng khoanh vật thể thay vì khoanh vùng hư hại.
+
+**Ý nghĩa.** Decision Accuracy 3/3 cao hơn Strict Joint 2/3. Nếu chỉ chấm quyết định thì `dmg_01` trông như thành công,
+nhưng người duyệt nhìn box sẽ không thấy được bằng chứng cụ thể. Trong hệ thống thật, ca như vậy nên được kiểm tra thêm,
+ví dụ khi box chiếm phần lớn vật thể thì yêu cầu khoanh lại hoặc chuyển cho người xem.
+
+**Giới hạn.** Mỗi loại chỉ có 1 ảnh và cả 3 gold đều là APPROVE, nên tập main không kiểm tra được khả năng REJECT. Với N = 3,
+khoảng Wilson của IoU@0.5 trải từ 0.21 đến 0.94, chưa đủ để kết luận về tỉ lệ thật.
+
+Ghi chú về trace: lần chạy `main` đầu tiên lúc 20:39 dừng giữa chừng sau ảnh `dmg_01`, khi code `enforce_consistency` đang được
+hoàn thiện, để lại trace `a512063ff99e4481` không gắn với prediction nào. Lần chạy đầy đủ ngay sau đó tạo ra 3 prediction ở bảng trên.
+Trace thừa được giữ nguyên để không làm gãy chuỗi hash.
 
 ## 5. Correct Abstention
 
