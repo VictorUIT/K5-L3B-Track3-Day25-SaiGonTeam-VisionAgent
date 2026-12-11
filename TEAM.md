@@ -1,7 +1,7 @@
 # TEAM — Lab 25 Vision Agent
 
 - **Tên nhóm:** SaiGonTeam
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
+- **Level/lớp:** L3B
 - **Link repo nhóm:** https://github.com/VictorUIT/K5-L3B-Track3-Day25-SaiGonTeam-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
@@ -54,5 +54,5 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 
 - **Vai trò** — Trần Quốc Tuấn Khanh, MSSV 2A202603625, Infra & Sweep Lead.
 - **Phần đã làm (file / commit)** — Chạy `src/Colab_Host_Qwen3_VL_4B_T4.ipynb` trên Colab T4, mở endpoint qua ngrok và chia sẻ `VLM_BASE_URL`, `VLM_API_KEY` cho nhóm. Triển khai `find_sweet_spot` trong `src/lab25/sweep.py` (`1d0a0a4`). Chạy token-budget sweep 4 mức (100352–802816) trên `sweep_damage`, ghi `submission/token_sweep.csv` và 4 trace (`05cc81e`). Viết mục 3 của `submission/report.md` (`0f6bd3b`).
-- **Điều đã hiểu được** — Thành viên tự bổ sung.
-- **Khó khăn và cách xử lý** — Thành viên tự bổ sung.
+- **Điều đã hiểu được** — Mình hiểu rõ cách các mô hình VLM hiện đại (như Qwen3-VL) xử lý ảnh độ phân giải động: thông số `max_pixels` quyết định trực tiếp số lượng visual tokens được sinh ra. Nếu đặt ngân sách token quá thấp, ảnh độ phân giải cao như `sweep_damage` bị nén mạnh, làm mất chi tiết các vùng nhỏ (như vết móp góc thùng) và kéo giảm IoU; ngược lại, tăng ngân sách lên mức tối đa không phải lúc nào cũng cải thiện đáng kể độ chính xác nhưng lại làm tăng tuyến tính độ trễ (latency) và lượng VRAM tiêu thụ. Việc thiết kế thuật toán `find_sweet_spot` giúp lượng hóa điểm bão hòa này một cách khách quan thay vì chọn tham số theo cảm tính.
+- **Khó khăn và cách xử lý** — Vận hành endpoint Qwen3-VL-4B trên môi trường Colab T4 miễn phí gặp giới hạn về bộ nhớ VRAM (15GB) và nguy cơ ngắt kết nối phiên (session timeout) hoặc đổi URL ngrok khi khởi động lại, dễ làm gián đoạn quá trình gọi API từ máy của các thành viên khác. Để xử lý, mình cấu hình nạp mô hình với độ chính xác phù hợp để giữ ổn định bộ nhớ khi xử lý các mức `max_pixels` lớn lên tới `802816`, đồng thời theo dõi sát trạng thái tunnel và lưu đầy đủ `raw_traces` ngay sau mỗi lần chạy sweep để đảm bảo mọi lượt gọi đều có thể truy vết và tái lập mà không cần gọi lại API nhiều lần.
