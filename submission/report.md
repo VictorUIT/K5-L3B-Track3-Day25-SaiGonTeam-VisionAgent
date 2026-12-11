@@ -13,7 +13,7 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
+| Trần Quốc Tuấn Khanh | 2A202603625 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok cho cả nhóm. Triển khai `find_sweet_spot` (`1d0a0a4`), chạy token-budget sweep 4 mức (`05cc81e`), viết mục 3 (`0f6bd3b`). |
 | Phạm Trấn Quốc | 2A202604113 | Data & Probe Lead | Hình học box, kiểm schema, so sánh sáu quy ước toạ độ và hàm quy đổi. Phụ trách ảnh BYOD, gold và probe. |
 | Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` (`6cd5d63`). |
 

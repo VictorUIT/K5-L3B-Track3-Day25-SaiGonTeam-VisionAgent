@@ -11,7 +11,7 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
+| 1 | Trần Quốc Tuấn Khanh | 2A202603625 | Infra & Sweep Lead | Host endpoint Qwen3-VL-4B trên Colab T4 qua ngrok, chia sẻ URL và API key cho nhóm. Triển khai `find_sweet_spot` (`1d0a0a4`), chạy sweep 4 mức ra `token_sweep.csv` (`05cc81e`), viết mục 3 của report (`0f6bd3b`). |
 | 2 | Phạm Trấn Quốc | 2A202604113 | Data & Probe Lead | Phụ trách ảnh BYOD, gold, geometry, convention probe và converter. |
 | 3 | Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` và cập nhật thông tin vai trò Core trong `group_info.json` (`6cd5d63`). |
 
@@ -50,9 +50,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 
 > Thành viên còn lại đổi tên mục mẫu dưới đây theo họ tên không dấu và MSSV của mình.
 
-## HoVaTen-MSSV
+## TranQuocTuanKhanh-2A202603625
 
-- **Vai trò** — Infra & Sweep Lead
-- **Phần đã làm (file / commit)** — Bổ sung theo kết quả thực tế.
+- **Vai trò** — Trần Quốc Tuấn Khanh, MSSV 2A202603625, Infra & Sweep Lead.
+- **Phần đã làm (file / commit)** — Chạy `src/Colab_Host_Qwen3_VL_4B_T4.ipynb` trên Colab T4, mở endpoint qua ngrok và chia sẻ `VLM_BASE_URL`, `VLM_API_KEY` cho nhóm. Triển khai `find_sweet_spot` trong `src/lab25/sweep.py` (`1d0a0a4`). Chạy token-budget sweep 4 mức (100352–802816) trên `sweep_damage`, ghi `submission/token_sweep.csv` và 4 trace (`05cc81e`). Viết mục 3 của `submission/report.md` (`0f6bd3b`).
 - **Điều đã hiểu được** — Thành viên tự bổ sung.
 - **Khó khăn và cách xử lý** — Thành viên tự bổ sung.
