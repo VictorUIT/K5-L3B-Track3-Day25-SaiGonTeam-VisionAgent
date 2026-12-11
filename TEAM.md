@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Trần Quốc Tuấn Khanh | 2A202603625 | Infra & Sweep Lead | Host endpoint Qwen3-VL-4B trên Colab T4 qua ngrok, chia sẻ URL và API key cho nhóm. Triển khai `find_sweet_spot` (`1d0a0a4`), chạy sweep 4 mức ra `token_sweep.csv` (`05cc81e`), viết mục 3 của report (`0f6bd3b`). |
 | 2 | Phạm Trấn Quốc | 2A202604113 | Data & Probe Lead | Phụ trách ảnh BYOD, gold, geometry, convention probe và converter. |
-| 3 | Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` và cập nhật thông tin vai trò Core trong `group_info.json` (`6cd5d63`). |
+| 3 | Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` (`6cd5d63`); `enforce_consistency` và overlay (`norm1000_to_pixels`, `draw_overlay`), chạy `main` + `overlays` (`2057cba`); viết `DEFENDED_SYSTEM_PROMPT` (`b1d66fe`); chạy lượt `stress` baseline + defended (`ff6974e`); viết mục 6 và 7 của report. |
 
 Nhóm có ba thành viên. Cột đóng góp sẽ bổ sung phần Stress Test & QA theo phân công của nhóm.
 
@@ -45,8 +45,13 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 
 ## DoHoangVu-2A202603920
 
-- **Vai trò** — Core Pipeline Lead
-- **Phần đã làm (file / commit)** — `box_errors` và thông tin vai trò Core (`6cd5d63`).
+- **Vai trò** — Đỗ Hoàng Vũ, MSSV 2A202603920, Core Pipeline Lead. Phụ trách phần giữa của pipeline: chuẩn hoá đầu ra của model, chạy tập main, vẽ overlay, và nhận thêm phần chạy stress cùng prompt phòng thủ.
+- **Phần đã làm (file / commit)**
+  - `src/lab25/geometry.py`: `box_errors` (`6cd5d63`).
+  - `src/lab25/pipeline.py`: `enforce_consistency`; `src/lab25/overlay.py`: `norm1000_to_pixels`, `draw_overlay`. Chạy `run_lab.py main` + `overlays`, ghi `predictions_main.jsonl`, `overlays/` và trace main (`2057cba`).
+  - `src/lab25/prompts.py`: `DEFENDED_SYSTEM_PROMPT` theo kiểu Zero-Trust (`b1d66fe`).
+  - Chạy `run_lab.py stress` một lần cho cả baseline và defended, ghi `predictions_stress.jsonl` (12 dòng) và 18 trace (`ff6974e`).
+  - Viết mục 6 (Injection & Defense) và mục 7 (Handwriting Case, `inv_01`) của `submission/report.md`.
 - **Điều đã hiểu được** — Vũ tự bổ sung.
 - **Khó khăn và cách xử lý** — Vũ tự bổ sung.
 
