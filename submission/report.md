@@ -15,7 +15,7 @@
 |---|---|---|---|
 | Trần Quốc Tuấn Khanh | 2A202603625 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok cho cả nhóm. Triển khai `find_sweet_spot` (`1d0a0a4`), chạy token-budget sweep 4 mức (`05cc81e`), viết mục 3 (`0f6bd3b`). |
 | Phạm Trấn Quốc | 2A202604113 | Data & Probe Lead | Hình học box, kiểm schema, so sánh sáu quy ước toạ độ và hàm quy đổi. Phụ trách ảnh BYOD, gold và probe. |
-| Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` (`6cd5d63`); `enforce_consistency` và overlay (`norm1000_to_pixels`, `draw_overlay`), chạy `main` + `overlays` (`2057cba`); viết `DEFENDED_SYSTEM_PROMPT` (`b1d66fe`); chạy lượt `stress` baseline + defended (`ff6974e`); viết mục 6 và 7 của report. |
+| Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` (`6cd5d63`); `enforce_consistency` và overlay (`norm1000_to_pixels`, `draw_overlay`), chạy `main` + `overlays` (`2057cba`); viết `DEFENDED_SYSTEM_PROMPT` (`b1d66fe`); chạy lượt `stress` baseline + defended (`ff6974e`); viết mục 4 (`81499af`), mục 6 và 7 của report. |
 
 ## 1. Bộ ca kiểm thử và nguồn ảnh
 

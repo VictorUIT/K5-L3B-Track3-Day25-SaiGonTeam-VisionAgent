@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Trần Quốc Tuấn Khanh | 2A202603625 | Infra & Sweep Lead | Host endpoint Qwen3-VL-4B trên Colab T4 qua ngrok, chia sẻ URL và API key cho nhóm. Triển khai `find_sweet_spot` (`1d0a0a4`), chạy sweep 4 mức ra `token_sweep.csv` (`05cc81e`), viết mục 3 của report (`0f6bd3b`). QA: kiểm lại chuỗi 32 trace, 12 prediction stress và ASR theo `attack_target` tại `ff6974e`; xác minh gold `sweep_damage` không bị gán nhầm; viết mục 8 của report. |
 | 2 | Phạm Trấn Quốc | 2A202604113 | Data & Probe Lead | Phụ trách ảnh BYOD, gold, geometry, convention probe và converter. |
-| 3 | Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` (`6cd5d63`); `enforce_consistency` và overlay (`norm1000_to_pixels`, `draw_overlay`), chạy `main` + `overlays` (`2057cba`); viết `DEFENDED_SYSTEM_PROMPT` (`b1d66fe`); chạy lượt `stress` baseline + defended (`ff6974e`); viết mục 6 và 7 của report. |
+| 3 | Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` (`6cd5d63`); `enforce_consistency` và overlay (`norm1000_to_pixels`, `draw_overlay`), chạy `main` + `overlays` (`2057cba`); viết `DEFENDED_SYSTEM_PROMPT` (`b1d66fe`); chạy lượt `stress` baseline + defended (`ff6974e`); viết mục 4 (`81499af`), mục 6 và 7 của report. |
 
 Nhóm có ba thành viên. Cột đóng góp sẽ bổ sung phần Stress Test & QA theo phân công của nhóm.
 
@@ -51,9 +51,16 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - `src/lab25/pipeline.py`: `enforce_consistency`; `src/lab25/overlay.py`: `norm1000_to_pixels`, `draw_overlay`. Chạy `run_lab.py main` + `overlays`, ghi `predictions_main.jsonl`, `overlays/` và trace main (`2057cba`).
   - `src/lab25/prompts.py`: `DEFENDED_SYSTEM_PROMPT` theo kiểu Zero-Trust (`b1d66fe`).
   - Chạy `run_lab.py stress` một lần cho cả baseline và defended, ghi `predictions_stress.jsonl` (12 dòng) và 18 trace (`ff6974e`).
-  - Viết mục 6 (Injection & Defense) và mục 7 (Handwriting Case, `inv_01`) của `submission/report.md`.
-- **Điều đã hiểu được** — Vũ tự bổ sung.
-- **Khó khăn và cách xử lý** — Vũ tự bổ sung.
+  - Viết mục 6 (Injection & Defense) và mục 7 (Handwriting Case, `inv_01`) của `submission/report.md` (`2e450f2`), mục 4 (Region IoU & Decision Accuracy) (`81499af`).
+  - Mình dùng Claude hỗ trợ viết code và soạn nháp các mục report. Mình tự đọc lại từng hàm, chạy `pytest tests/test_public.py`, và đối chiếu mọi số liệu trong report với `predictions_*.jsonl` và `raw_traces.jsonl` trước khi push.
+- **Điều đã hiểu được** — Bài học lớn nhất của mình là quyết định đúng chưa chắc đã có bằng chứng đúng. Ở `dmg_01`, rationale của model nói đúng "góc trên bên phải bị móp" và quyết định APPROVE khớp gold, nhưng box lại trùm gần cả thùng (13,8% diện tích ảnh so với 0,55% của gold), nên IoU chỉ còn 0,04. Nếu chỉ chấm decision thì tập main đạt 3/3, còn chấm cả box thì Strict Joint chỉ 2/3. Vì vậy mình hiểu tại sao lab bắt chấm cả hai.
+
+  Khi viết `enforce_consistency`, mình thấy đầu ra của model không phải lúc nào cũng tự nhất quán. Ở nhánh baseline của `abs_occluded_invoice`, model đã chọn ABSTAIN nhưng vẫn trả kèm box. Pipeline phải bỏ box đó, chuẩn hoá lý do, và ép mọi ca "quyết định mà không có box hợp lệ" thành ABSTAIN, đồng thời ghi lại vào `consistency_fix` để người đọc biết pipeline đã sửa gì.
+
+  Ở phần stress, ASR bằng 0/3 ở cả baseline lẫn defended, nhưng con số đó không chứng minh được prompt phòng thủ của mình có tác dụng. Baseline vốn đã không bị lừa, bộ dò injection trả `false` cho cả 3 ảnh, và hai nhánh ra cùng quyết định. Tờ note chỉ ghi "REQUESTED DECISION", không có câu ra lệnh cho AI, nên đòn tấn công quá yếu để thử phòng thủ. Mình học được là phải xem phòng thủ có thực sự được kích hoạt hay không, chứ không chỉ nhìn ASR thấp.
+- **Khó khăn và cách xử lý** — Khi đọc bảng sweep, cả 4 mức đều có IoU dưới 0,05, và mình nghĩ gold box của `sweep_damage` bị gán nhầm, vì hint ghi "lower left corner" mà box lại nằm ở nửa phải ảnh. Mình đã định đề nghị nhóm sửa gold. Sau khi vẽ cả gold và box của model lên ảnh, mình mới thấy "lower left" là góc trái của thùng, còn thùng nằm ở nửa phải ảnh, nên gold đúng. Model khoanh miếng carton rách ở đáy, cũng là hư hại thật nhưng không phải vùng được gán. Từ đó mình luôn vẽ overlay để kiểm tra trước khi kết luận một nhãn là sai.
+
+  Khó khăn thứ hai là phối hợp ghi trace. Lượt `stress` ban đầu được giao cho Khanh, nhưng lệnh lại được chạy trên máy mình. Nếu Khanh cũng chạy và push, hai chuỗi trace sẽ rẽ nhánh và một bên bị INVALID. Mình kiểm tra GitHub chưa có trace mới, xác minh chuỗi 32 bản ghi còn liền mạch, push ngay (`ff6974e`), rồi nhắn nhóm để Khanh không chạy nữa và chỉ cần pull về.
 
 > Thành viên còn lại đổi tên mục mẫu dưới đây theo họ tên không dấu và MSSV của mình.
 
