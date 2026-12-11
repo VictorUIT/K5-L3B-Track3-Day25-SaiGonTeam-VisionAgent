@@ -15,7 +15,7 @@
 | 2 | Phạm Trấn Quốc | 2A202604113 | Data & Probe Lead | Phụ trách ảnh BYOD, gold, geometry, convention probe và converter. |
 | 3 | Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` (`6cd5d63`); `enforce_consistency` và overlay (`norm1000_to_pixels`, `draw_overlay`), chạy `main` + `overlays` (`2057cba`); viết `DEFENDED_SYSTEM_PROMPT` (`b1d66fe`); chạy lượt `stress` baseline + defended (`ff6974e`); viết mục 4 (`81499af`), mục 6 và 7 của report. |
 
-Nhóm có ba thành viên. Cột đóng góp sẽ bổ sung phần Stress Test & QA theo phân công của nhóm.
+Quốc kiểm ảnh, gold và prediction stress, tính tỷ lệ abstention và viết mục 5. Vũ triển khai prompt phòng thủ, chạy stress và viết các mục 4, 6, 7. Khanh kiểm chuỗi 32 trace, đối chiếu 12 prediction stress và ASR, rồi viết mục 8.
 
 Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
 
