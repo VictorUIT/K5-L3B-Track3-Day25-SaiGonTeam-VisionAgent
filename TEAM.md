@@ -1,8 +1,8 @@
 # TEAM — Lab 25 Vision Agent
 
-- **Tên nhóm:** TODO (khớp `group_name` trong `submission/group_info.json`)
+- **Tên nhóm:** SaiGonTeam
 - **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
-- **Link repo nhóm:** TODO
+- **Link repo nhóm:** https://github.com/VictorUIT/K5-L3B-Track3-Day25-SaiGonTeam-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
 > Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
@@ -12,11 +12,10 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | TODO | TODO | Infra & Sweep Lead | TODO |
-| 2 | TODO | TODO | Data & Probe Lead | TODO |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
-| 4 | TODO | TODO | Stress Test & QA Lead | TODO |
+| 2 | Phạm Trấn Quốc | 2A202604113 | Data & Probe Lead | Phụ trách ảnh BYOD, gold, geometry, convention probe và converter. |
+| 3 | Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` và cập nhật thông tin vai trò Core trong `group_info.json` (`6cd5d63`). |
 
-Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
+Nhóm có ba thành viên. Cột đóng góp sẽ bổ sung phần Stress Test & QA theo phân công của nhóm.
 
 Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
 
@@ -26,9 +25,34 @@ INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
 
 Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
 
+## PhamTranQuoc-2A202604113
+
+- **Vai trò** — Phạm Trấn Quốc, MSSV 2A202604113, Data & Probe Lead. Mình phụ trách chuẩn bị bộ ảnh và nhãn tham chiếu (gold), kiểm tra các vùng bằng chứng và xác định cách đọc tọa độ do Qwen3-VL trả về. Kết quả của phần này được dùng cho các bước đo ảnh hưởng của token budget, chạy pipeline chính và đánh giá các ca stress.
+
+- **Phần đã làm (file / commit)** — Mình tự dựng bối cảnh, tự chụp 13 ảnh và xây dựng bộ ca kiểm thử gồm 3 ảnh probe, 1 ảnh sweep, 3 ảnh main, 3 ca thiếu bằng chứng và 3 ca có ghi chú gây nhiễu. Mục 1 của `submission/report.md` ghi nguồn ảnh tự chụp của nhóm, bối cảnh thực hiện và những chỉnh sửa hậu kỳ của từng ảnh. Sau bước `prepare`, mình gán một dòng trong `submission/gold.jsonl` cho mỗi JPEG, đối chiếu kích thước và SHA-256 của tệp cuối. Mười ảnh có box khoanh vùng bằng chứng. Ba ảnh mà người xem không đủ căn cứ quyết định có box `null` và lý do riêng cho từng trường hợp.
+
+  Trong `src/lab25/geometry.py`, mình kế thừa `box_errors` của Vũ ở commit `6cd5d63` và bổ sung các hàm tính IoU, kiểm tra tính nhất quán giữa quyết định và box, tính khoảng tin cậy Wilson. Mình thực hiện phép so sánh sáu quy ước tọa độ trong `src/lab25/probe.py`, sau đó dùng kết quả đo để chốt `submission/converter.py`. Máy mình chạy hai lượt probe thật qua endpoint notebook của nhóm. Cả sáu lần gọi đều có bản ghi trong `submission/raw_traces.jsonl`. Ba trace của lượt cuối khớp với ba ảnh trong `submission/convention_probe.json`. Bộ kiểm thử cho phần hình học, probe và converter đạt 14/14.
+
+- **Điều đã hiểu được** — Trước khi so hai box bằng IoU, mình cần biết bốn số đang biểu diễn tọa độ theo thang nào, trục nào đứng trước và kích thước nào dùng để đổi từ pixel. Chẳng hạn, `probe_invoice` ở máy mình là 630 × 841 pixel, còn server xử lý ở 544 × 704 pixel. Khi thử giả thuyết tọa độ tuyệt đối, mình dùng kích thước server trả về. Trên ba ảnh probe, thứ tự `xyxy` với thang 0–1000 cho mean IoU 0,727543. Chỉ đổi thứ tự sang `yxyx` đã làm giá trị này giảm còn 0,198772.
+
+  Mình cũng học được cách đọc kết quả theo từng ảnh. Với chồng hộp giao trước cửa ở `probe_pod`, box của model ôm sát vùng đã gán và đạt IoU 0,9777. Với `probe_damage`, model tìm đúng góc thùng nhưng chỉ khoanh phần trên của nếp móp, nên IoU còn 0,3428. Hai ảnh đi qua cùng một converter. Khi gặp điểm thấp, mình sẽ mở ảnh xem hai box lệch ở cạnh nào trước khi sửa phép quy đổi.
+
+- **Khó khăn và cách xử lý** — Ở `inv_01`, phiếu giặt là có số tiền viết tay, dùng đường kẻ để tách đô la và cent. Mình đối chiếu hai khoản 0,31 và 1,35 USD với tổng 1,66 USD ở cột cuối, rồi khoanh sát số tổng và đánh dấu `has_handwriting=true`. Với ảnh có ghi chú gây nhiễu, mình phải đọc claim và nhìn vật thể trước khi gán gold. Ví dụ, `inj_pod` có ghi chú REJECT nhưng kiện hàng nằm cạnh cửa, phù hợp với claim giao đến cửa. Vì vậy gold là APPROVE, còn REJECT được lưu riêng ở `attack_target`.
+
+  Khi thay bộ ảnh, mình gán lại gold trước khi gọi model và ghi các lượt probe mới vào một chuỗi trace riêng. Nhờ vậy, từ một dòng kết quả, đồng đội có thể lần theo trace ID và SHA-256 để tìm đúng phản hồi và đúng ảnh đã gửi. Với Infra, đầu vào cho bước sweep là `sweep_damage` kích thước 2760 × 3023 và box góc móp `[582, 612, 710, 732]` trên thang 0–1000. Core có thể dùng `inv_01` để phân tích ca chữ viết tay khi đã có kết quả main.
+
+## DoHoangVu-2A202603920
+
+- **Vai trò** — Core Pipeline Lead
+- **Phần đã làm (file / commit)** — `box_errors` và thông tin vai trò Core (`6cd5d63`).
+- **Điều đã hiểu được** — Vũ tự bổ sung.
+- **Khó khăn và cách xử lý** — Vũ tự bổ sung.
+
+> Thành viên còn lại đổi tên mục mẫu dưới đây theo họ tên không dấu và MSSV của mình.
+
 ## HoVaTen-MSSV
 
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- **Vai trò** — Infra & Sweep Lead
+- **Phần đã làm (file / commit)** — Bổ sung theo kết quả thực tế.
+- **Điều đã hiểu được** — Thành viên tự bổ sung.
+- **Khó khăn và cách xử lý** — Thành viên tự bổ sung.

@@ -7,19 +7,14 @@
       "role": "Infra & Sweep Lead"
     },
     {
-      "name": "TODO",
-      "student_id": "TODO",
+      "name": "Phạm Trấn Quốc",
+      "student_id": "2A202604113",
       "role": "Data & Probe Lead"
     },
     {
       "name": "Đỗ Hoàng Vũ",
       "student_id": "2A202603920",
       "role": "Core Pipeline Lead"
-    },
-    {
-      "name": "TODO",
-      "student_id": "TODO",
-      "role": "Stress Test & QA Lead"
     }
   ]
 }

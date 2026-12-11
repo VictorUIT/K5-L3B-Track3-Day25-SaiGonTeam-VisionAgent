@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Lab 25 — core (gọi endpoint VLM, grader, tests)
 pillow>=10.1
 matplotlib>=3.7        # annotate_boxes.py (GUI gán nhãn)
