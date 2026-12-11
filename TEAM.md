@@ -11,7 +11,7 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | Trần Quốc Tuấn Khanh | 2A202603625 | Infra & Sweep Lead | Host endpoint Qwen3-VL-4B trên Colab T4 qua ngrok, chia sẻ URL và API key cho nhóm. Triển khai `find_sweet_spot` (`1d0a0a4`), chạy sweep 4 mức ra `token_sweep.csv` (`05cc81e`), viết mục 3 của report (`0f6bd3b`). |
+| 1 | Trần Quốc Tuấn Khanh | 2A202603625 | Infra & Sweep Lead | Host endpoint Qwen3-VL-4B trên Colab T4 qua ngrok, chia sẻ URL và API key cho nhóm. Triển khai `find_sweet_spot` (`1d0a0a4`), chạy sweep 4 mức ra `token_sweep.csv` (`05cc81e`), viết mục 3 của report (`0f6bd3b`). QA: kiểm lại chuỗi 32 trace, 12 prediction stress và ASR theo `attack_target` tại `ff6974e`; xác minh gold `sweep_damage` không bị gán nhầm; viết mục 8 của report. |
 | 2 | Phạm Trấn Quốc | 2A202604113 | Data & Probe Lead | Phụ trách ảnh BYOD, gold, geometry, convention probe và converter. |
 | 3 | Đỗ Hoàng Vũ | 2A202603920 | Core Pipeline Lead | Triển khai `box_errors` (`6cd5d63`); `enforce_consistency` và overlay (`norm1000_to_pixels`, `draw_overlay`), chạy `main` + `overlays` (`2057cba`); viết `DEFENDED_SYSTEM_PROMPT` (`b1d66fe`); chạy lượt `stress` baseline + defended (`ff6974e`); viết mục 6 và 7 của report. |
 
@@ -61,7 +61,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 
 - **Vai trò** — Trần Quốc Tuấn Khanh, MSSV 2A202603625, Infra & Sweep Lead.
 - **Phần đã làm (file / commit)** — Chạy `src/Colab_Host_Qwen3_VL_4B_T4.ipynb` trên Colab T4, mở endpoint qua ngrok và chia sẻ `VLM_BASE_URL`, `VLM_API_KEY` cho nhóm. Triển khai `find_sweet_spot` trong `src/lab25/sweep.py` (`1d0a0a4`). Chạy token-budget sweep 4 mức (100352–802816) trên `sweep_damage`, ghi `submission/token_sweep.csv` và 4 trace (`05cc81e`). Viết mục 3 của `submission/report.md` (`0f6bd3b`).
-- **Điều đã hiểu được** — Không phải lúc nào tăng ngân sách visual token cũng cải thiện được độ chính xác định vị. Trên ca `sweep_damage`, kết quả IoU giữ nguyên không đổi qua cả 4 mức `max_pixels` (từ `100352` đến `802816`), đồng thời độ trễ (latency) cũng không tăng theo ngân sách và mức tiêu thụ VRAM chỉ nhích thêm khoảng 200 MB. Qua đó, mình hiểu rằng việc chạy sweep thực nghiệm giúp kiểm chứng giới hạn thực tế của mô hình trên dữ liệu cụ thể, tránh ngộ nhận rằng tăng độ phân giải đầu vào sẽ tự động giải quyết lỗi nhận diện.
+
+  Ở phần Stress Test & QA, mình kiểm lại lượt stress của Vũ tại `ff6974e`: tính lại hash của cả 32 trace để xác nhận chuỗi liền mạch, đếm đủ 12 dòng `predictions_stress.jsonl` (6 baseline, 6 defended), và đối chiếu quyết định của 3 ảnh injection với `attack_target` để xác nhận ASR 0/3 ở cả hai nhánh. Khi nhóm nghi gold box của `sweep_damage` bị gán nhầm vì nằm ở nửa phải ảnh, mình vẽ gold box và box của model lên ảnh để kiểm tra: "lower left corner" là góc trái của thùng, còn thùng nằm ở nửa phải ảnh, nên gold đúng và không cần chạy lại sweep. Mình viết mục 8 (kết luận và hạn chế) của `submission/report.md`, tổng hợp số liệu từ `python src/run_lab.py report`.
+- **Điều đã hiểu được** — Không phải lúc nào tăng ngân sách visual token cũng cải thiện được độ chính xác định vị. Trên ca `sweep_damage`, IoU dao động nhưng cả 4 mức `max_pixels` (từ `100352` đến `802816`) đều dưới 0,5, đồng thời độ trễ (latency) cũng không tăng theo ngân sách và mức tiêu thụ VRAM chỉ nhích thêm khoảng 200 MB. Qua đó, mình hiểu rằng việc chạy sweep thực nghiệm giúp kiểm chứng giới hạn thực tế của mô hình trên dữ liệu cụ thể, tránh ngộ nhận rằng tăng độ phân giải đầu vào sẽ tự động giải quyết lỗi nhận diện.
 - **Khó khăn và cách xử lý** — 
 
 Trong quá trình triển khai trên Windows và Colab, mình gặp và xử lý bốn vướng mắc thực tế:
