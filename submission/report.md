@@ -72,9 +72,44 @@ Từ kết quả trên, `submission/converter.py` chốt `INFERRED_SCALE = "norm
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+Ảnh `sweep_damage` (2760 × 3023, gold box `[582, 612, 710, 732]`) được gửi ở 4 mức `max_pixels` với cùng một prompt.
+Cả 4 trace có chung `prompt_sha256 = 89edf337…`. Số visual tokens, kích thước ảnh sau resize, latency và bộ nhớ đỉnh
+lấy từ `lab25_metrics` do server Colab (T4, Qwen3-VL-4B 4-bit) trả về.
+
+| max_pixels | visual_tokens | ảnh server xử lý | latency_ms | peak_memory_mb | pred_box_norm1000 | iou_damage | box_survived | trace_id |
+|---|---|---|---|---|---|---|---|---|
+| 100352 | 90 | 288 × 320 | 6685.9 | 2874.5 | [588, 700, 998, 937] | 0.0359 | False | `a0bd78322db04f04` |
+| 200704 | 182 | 416 × 448 | 5042.4 | 2899.9 | [595, 728, 1000, 937] | 0.0046 | False | `3f72631dc2de4c93` |
+| 401408 | 360 | 576 × 640 | 4418.1 | 2948.4 | [597, 727, 998, 930] | 0.0059 | False | `83f6e079e50e43b9` |
+| 802816 | 754 | 832 × 928 | 5287.8 | 3076.8 | [599, 717, 999, 933] | 0.0166 | False | `05667da4faf94c83` |
+
+**Chi phí theo ngân sách.**
+- Visual tokens tăng gần tuyến tính theo `max_pixels`: 90 → 182 → 360 → 754, mỗi mức gần gấp đôi. Điều này khớp với
+  việc server resize ảnh theo bội số 32 px (patch 16 × merge 2) sao cho diện tích không vượt ngân sách.
+- Bộ nhớ đỉnh chỉ tăng khoảng 200 MB (2875 → 3077 MB). Phần lớn VRAM là trọng số model 4-bit, nên ở các mức này
+  ngân sách ảnh không phải giới hạn bộ nhớ trên T4.
+- Latency nằm trong khoảng 4.4–6.7 s và không tăng đều theo số token. Thời gian chủ yếu là sinh khoảng 50 token đầu ra,
+  không phải mã hoá ảnh. Mức đầu tiên chậm nhất, có thể do nhiễu của server dùng chung hoặc lần gọi đầu sau một khoảng
+  nghỉ. Mỗi mức chỉ chạy 1 lần nên nhóm không kết luận chắc về latency.
+
+**Sweet spot: không có (`None`).** Không mức nào đạt IoU ≥ 0.5, nên không có `max_pixels` nào để khuyến nghị theo định
+nghĩa sweet spot.
+
+**Phân tích nguyên nhân.** Thất bại ở đây là do grounding, không phải do độ phân giải:
+- Model trả gần như cùng một box ở cả 4 mức, khoảng `[595, 720, 1000, 935]`. Tăng ngân sách gấp 8 lần (90 → 754 token)
+  không làm box dịch về phía gold. IoU dao động 0.005–0.036 và không có xu hướng tăng.
+- Vẽ hai box lên ảnh cho thấy gold box là ô nhỏ ở đúng góc dưới bên trái thân thùng trắng (nếp gập). Box của model trùm
+  cả đáy thùng và miếng carton nâu bị rách bên dưới, nằm về nửa phải ảnh. Box của model chỉ chạm cạnh dưới của gold box.
+- Model hiểu cụm "buckled lower left corner of the white shipping carton" là vùng hư hại lớn và dễ thấy nhất (đáy rách),
+  thay vì nếp gập nhỏ ở góc. Vì model đã thấy đủ chi tiết ở mức thấp nhất, lỗi này không sửa được bằng cách tăng
+  `max_pixels`.
+
+**Cấu hình nhóm khuyến nghị.** Sweep này không cho bằng chứng rằng ngân sách cao hơn cải thiện grounding. Nhóm giữ mặc
+định của notebook là 401408 (360 visual tokens): chi phí token bằng khoảng một nửa mức 802816 và bộ nhớ thấp hơn khoảng
+130 MB. Kết luận này chỉ dựa trên 1 ảnh và 1 lần chạy mỗi mức. Với vùng hư hại nhỏ, cách cải thiện đáng thử hơn là mô tả
+vùng bằng chứng rõ ràng hơn trong `evidence_hint`, không phải tăng ngân sách.
+
+Main và stress không gửi `max_pixels`, nên các prediction đó chạy ở mặc định của notebook (401408).
 
 ## 4. Region IoU & Decision Accuracy
 
