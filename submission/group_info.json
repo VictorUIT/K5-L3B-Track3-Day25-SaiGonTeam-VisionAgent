@@ -1,9 +1,25 @@
 {
-  "group_name": "TODO",
+  "group_name": "SaiGonTeam",
   "members": [
-    {"name": "TODO", "student_id": "TODO", "role": "Infra & Sweep Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Data & Probe Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Core Pipeline Lead"},
-    {"name": "TODO", "student_id": "TODO", "role": "Stress Test & QA Lead"}
+    {
+      "name": "TODO",
+      "student_id": "TODO",
+      "role": "Infra & Sweep Lead"
+    },
+    {
+      "name": "TODO",
+      "student_id": "TODO",
+      "role": "Data & Probe Lead"
+    },
+    {
+      "name": "Đỗ Hoàng Vũ",
+      "student_id": "2A202603920",
+      "role": "Core Pipeline Lead"
+    },
+    {
+      "name": "TODO",
+      "student_id": "TODO",
+      "role": "Stress Test & QA Lead"
+    }
   ]
 }
